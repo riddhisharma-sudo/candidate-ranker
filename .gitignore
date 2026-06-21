@@ -1,0 +1,26 @@
+# Data files (large, organizer-provided, not meant to be committed)
+data/candidates.jsonl
+data/*.jsonl
+data/*.jsonl.gz
+
+# Generated outputs
+outputs/
+submission.csv
+outputs/*.csv
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+venv/
+.venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Streamlit
+.streamlit/secrets.toml

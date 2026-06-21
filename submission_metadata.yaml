@@ -1,0 +1,104 @@
+# Redrob Hackathon — Submission Metadata Template
+#
+# Copy this file to your repo root as `submission_metadata.yaml` and fill it in.
+# The fields here should match what you submit via the portal at upload time.
+# Stage 3 review uses this file to verify your portal metadata.
+
+# ============================================================================
+# Team identity
+# ============================================================================
+team_name: "riddhisharma-sudo"  # Used in leaderboard and announcements
+
+primary_contact:
+  name: "Riddhi Sharma"
+  email: "your-email@example.com"   # TODO: fill in your contact email
+  phone: "+91-XXXXXXXXXX"        # TODO: fill in for top-50 / top-10 outreach
+
+team_members:
+  - name: "Riddhi Sharma"
+    email: "your-email@example.com"
+    role: "Solo participant"
+  # Solo participant; add teammates here if any join later
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/riddhisharma-sudo/YOUR_REPO_NAME"
+# TODO: fill in once pushed to GitHub. Must be reachable. Private repos OK
+# if you can grant organizer access at Stage 3.
+
+sandbox_link: "https://YOUR_USERNAME.streamlit.app"
+# TODO: fill in after deploying app/streamlit_app.py to Streamlit Cloud
+# (or HuggingFace Spaces). See app/streamlit_app.py and README.md.
+
+reproduce_command: "python src/rank.py --candidates data/candidates.jsonl --out submission.csv"
+# The single command that produces submission.csv from candidates.jsonl.
+# Measured: ~99 seconds, ~3.4 GB peak RAM on the full 100K dataset (see
+# docs/runtime_benchmark.md). Well within the 5-minute / 16GB budget.
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "Local Windows machine"             # TODO: confirm exact spec, e.g. "Windows 11, Intel i7"
+  cpu_cores: 8                                  # TODO: confirm actual core count
+  ram_gb: 16                                    # TODO: confirm actual available RAM
+  python_version: "3.11"                        # TODO: confirm via `python --version`
+  os: "Windows 11"                              # TODO: confirm exact OS version
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false               # TF-IDF is fit fresh on the candidate corpus at ranking time
+  pre_computation_time_minutes: 0
+
+# ============================================================================
+# AI tools declaration
+# ============================================================================
+# Transparency only — declared use is NOT penalized. Be honest. Stage 5 interview
+# may verify these declarations against your code; declarations that contradict
+# your code or your interview are flagged.
+ai_tools_used:
+  - "Claude"
+  # Add any other tools actually used, e.g. "GitHub Copilot", "ChatGPT"
+
+ai_usage_summary: |
+  Used Claude (Anthropic) as a pair-programmer for architecture design,
+  writing the rule-based scoring/evidence/anomaly-detection code, and
+  drafting documentation. All design decisions (source-aware evidence
+  weighting, the honeypot/anomaly taxonomy, the scoring formula weights,
+  and the hard-cap strategy) were discussed and made deliberately, not
+  auto-generated from a single prompt. No candidate data was sent to any
+  external API at ranking time — the deployed pipeline (src/rank.py) runs
+  fully locally with no network calls.
+
+# ============================================================================
+# Approach summary (optional but recommended)
+# ============================================================================
+methodology_summary: |
+  Source-aware hybrid ranker. Career-history text, current-role text,
+  titles, summary/headline, and skills list are kept as separate text
+  buckets so a claim only counts as strong evidence if it appears in
+  career text, not just the skills array — this is the primary defense
+  against keyword stuffing. JD requirements are grouped into 8 concept
+  families (embeddings, vector search, hybrid retrieval, ranking systems,
+  eval frameworks, LLM systems, production ML, distributed systems) and
+  matched per text bucket with trust weights. A small local TF-IDF layer
+  (10% weight) catches plain-language candidates who describe relevant
+  work without our exact terminology. Honeypots are caught via internal
+  date/duration consistency checks (not keyword-based) and hard-capped at
+  0.20 regardless of other scores. Final score blends technical fit (72%),
+  hireability/availability (18%), and trust/consistency (10%), with
+  additional hard caps for specific red flags (off-target title, severe
+  keyword stuffing, CV/speech-only without NLP overlap, etc). Reasoning
+  text is assembled deterministically from real candidate fields only —
+  never freely generated — to guarantee no hallucination. Full 100K run:
+  ~99s, ~3.4GB peak RAM, 0 honeypots in top 100.
+
+# ============================================================================
+# Declarations
+# ============================================================================
+declarations:
+  read_submission_spec: true        # I have read submission_spec.md in full
+  code_is_original_work: true       # My code is my team's original work (using AI as a tool is fine)
+  no_collusion: true                # I have not coordinated my submission with other teams
+  honeypot_check_done: true         # Verified via eval/diagnose_honeypots.py: 0 honeypots in top 100
+  reproduction_tested: true         # Verified: reproduce_command run twice produces identical output
